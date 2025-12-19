@@ -1,0 +1,29 @@
+{
+  "name": "hospital-opd-system",
+  "version": "1.0.0",
+  "description": "Smart Hospital OPD & Appointment Management System",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "seed": "node seed.js"
+  },
+  "keywords": [
+    "hospital",
+    "opd",
+    "appointment",
+    "management"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2",
+    "mongodb": "^5.0.0",
+    "dotenv": "^16.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.20"
+  }
+}

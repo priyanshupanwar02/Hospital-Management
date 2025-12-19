@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital OPD & Appointment Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>🏥 Hospital OPD</h2>
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li>
+                        <a href="#" class="nav-link active" data-page="dashboard">
+                            <span class="icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="patients">
+                            <span class="icon">👥</span>
+                            <span>Patients</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="doctors">
+                            <span class="icon">👨‍⚕️</span>
+                            <span>Doctors</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="appointments">
+                            <span class="icon">📅</span>
+                            <span>Appointments</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="analytics">
+                            <span class="icon">📈</span>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="reports">
+                            <span class="icon">📄</span>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="alerts-container" id="alerts-container"></div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <section id="page-dashboard" class="page">
+                    <!-- Summary Cards -->
+                    <div class="summary-cards">
+                        <div class="card">
+                            <div class="card-icon">👥</div>
+                            <div class="card-content">
+                                <div class="card-title">Patients Today</div>
+                                <div class="card-value" id="total-patients-today">0</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">📅</div>
+                            <div class="card-content">
+                                <div class="card-title">Appointments Today</div>
+                                <div class="card-value" id="total-appointments-today">0</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">👨‍⚕️</div>
+                            <div class="card-content">
+                                <div class="card-title">Active Doctors</div>
+                                <div class="card-value" id="active-doctors">0</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">⏳</div>
+                            <div class="card-content">
+                                <div class="card-title">Pending Appointments</div>
+                                <div class="card-value" id="pending-appointments">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-container">
+                        <div class="chart-box">
+                            <h3>Daily OPD Trend (Last 30 Days)</h3>
+                            <canvas id="daily-trend-chart"></canvas>
+                        </div>
+                        <div class="chart-box">
+                            <h3>Appointments per Department</h3>
+                            <canvas id="department-chart"></canvas>
+                        </div>
+                        <div class="chart-box">
+                            <h3>Appointment Status</h3>
+                            <canvas id="status-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Patients Page -->
+                <section id="page-patients" class="page hidden">
+                    <div class="section-header">
+                        <h2>Patient Management</h2>
+                        <button class="btn btn-primary" id="btn-add-patient">+ Add Patient</button>
+                    </div>
+
+                    <div class="search-bar">
+                        <input type="text" id="patient-search" placeholder="Search by name or phone...">
+                    </div>
+
+                    <div class="table-container">
+                        <table id="patients-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Add/Edit Patient Modal -->
+                    <div id="patient-modal" class="modal hidden">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="patient-modal-title">Add Patient</h3>
+                                <button class="btn-close" onclick="closePatientModal()">×</button>
+                            </div>
+                            <form id="patient-form">
+                                <div class="form-group">
+                                    <label>Name *</label>
+                                    <input type="text" id="patient-name" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Age</label>
+                                        <input type="number" id="patient-age">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Gender</label>
+                                        <select id="patient-gender">
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone *</label>
+                                    <input type="tel" id="patient-phone" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Address</label>
+                                    <textarea id="patient-address"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Save Patient</button>
+                                    <button type="button" class="btn btn-secondary" onclick="closePatientModal()">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Doctors Page -->
+                <section id="page-doctors" class="page hidden">
+                    <div class="section-header">
+                        <h2>Doctor Management</h2>
+                        <button class="btn btn-primary" id="btn-add-doctor">+ Add Doctor</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="doctors-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Specialization</th>
+                                    <th>Availability</th>
+                                    <th>Max OPD/Day</th>
+                                    <th>Phone</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doctors-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Add/Edit Doctor Modal -->
+                    <div id="doctor-modal" class="modal hidden">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="doctor-modal-title">Add Doctor</h3>
+                                <button class="btn-close" onclick="closeDoctorModal()">×</button>
+                            </div>
+                            <form id="doctor-form">
+                                <div class="form-group">
+                                    <label>Name *</label>
+                                    <input type="text" id="doctor-name" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Department *</label>
+                                        <select id="doctor-department" required>
+                                            <option value="">Select Department</option>
+                                            <option value="Cardiology">Cardiology</option>
+                                            <option value="Orthopedics">Orthopedics</option>
+                                            <option value="Pediatrics">Pediatrics</option>
+                                            <option value="Neurology">Neurology</option>
+                                            <option value="Dermatology">Dermatology</option>
+                                            <option value="General">General</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Specialization</label>
+                                        <input type="text" id="doctor-specialization">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Availability</label>
+                                        <input type="text" id="doctor-availability" placeholder="e.g., 9:00 AM - 5:00 PM">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Max OPD per Day</label>
+                                        <input type="number" id="doctor-max-opd" value="20">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone</label>
+                                    <input type="tel" id="doctor-phone">
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Save Doctor</button>
+                                    <button type="button" class="btn btn-secondary" onclick="closeDoctorModal()">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Appointments Page -->
+                <section id="page-appointments" class="page hidden">
+                    <div class="section-header">
+                        <h2>Appointment Management</h2>
+                        <button class="btn btn-primary" id="btn-add-appointment">+ Book Appointment</button>
+                    </div>
+
+                    <div class="filter-bar">
+                        <select id="appointment-status-filter">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="No-show">No-show</option>
+                        </select>
+                        <input type="date" id="appointment-date-filter">
+                    </div>
+
+                    <div class="table-container">
+                        <table id="appointments-table">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Add/Edit Appointment Modal -->
+                    <div id="appointment-modal" class="modal hidden">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="appointment-modal-title">Book Appointment</h3>
+                                <button class="btn-close" onclick="closeAppointmentModal()">×</button>
+                            </div>
+                            <form id="appointment-form">
+                                <div class="form-group">
+                                    <label>Patient *</label>
+                                    <select id="appointment-patient" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Doctor *</label>
+                                    <select id="appointment-doctor" required></select>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Date *</label>
+                                        <input type="date" id="appointment-date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Time *</label>
+                                        <input type="time" id="appointment-time" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select id="appointment-status">
+                                        <option value="Pending">Pending</option>
+                                        <option value="Completed">Completed</option>
+                                        <option value="Cancelled">Cancelled</option>
+                                        <option value="No-show">No-show</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Notes</label>
+                                    <textarea id="appointment-notes"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Save Appointment</button>
+                                    <button type="button" class="btn btn-secondary" onclick="closeAppointmentModal()">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analytics Page -->
+                <section id="page-analytics" class="page hidden">
+                    <h2>Analytics & Insights</h2>
+
+                    <div class="analytics-container">
+                        <div class="analytics-box">
+                            <h3>Doctor-wise OPD Load</h3>
+                            <div id="doctor-opd-list"></div>
+                        </div>
+
+                        <div class="analytics-box">
+                            <h3>Monthly Appointment Trend</h3>
+                            <canvas id="monthly-trend-chart"></canvas>
+                        </div>
+
+                        <div class="analytics-box">
+                            <h3>Peak Hours Analysis</h3>
+                            <canvas id="peak-hours-chart"></canvas>
+                        </div>
+
+                        <div class="analytics-box">
+                            <h3>Department Performance</h3>
+                            <div id="department-perf-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Smart Insights -->
+                    <div class="insights-section">
+                        <h3>🚨 Smart Alerts & Insights</h3>
+                        <div id="insights-container"></div>
+                    </div>
+                </section>
+
+                <!-- Reports Page -->
+                <section id="page-reports" class="page hidden">
+                    <h2>Reports & Export</h2>
+
+                    <div class="reports-container">
+                        <div class="report-card">
+                            <h3>📊 Appointments Report</h3>
+                            <p>Export all appointments data as CSV</p>
+                            <button class="btn btn-primary" onclick="exportAppointmentsCSV()">Export CSV</button>
+                        </div>
+
+                        <div class="report-card">
+                            <h3>📈 Monthly OPD Report</h3>
+                            <p>Generate comprehensive monthly report</p>
+                            <input type="month" id="report-month">
+                            <button class="btn btn-primary" onclick="generateMonthlyReport()">Generate Report</button>
+                        </div>
+
+                        <div class="report-card">
+                            <h3>💾 Backup & Restore</h3>
+                            <p>Backup system data or restore from backup</p>
+                            <button class="btn btn-primary" onclick="backupData()">Backup Data</button>
+                            <button class="btn btn-secondary" onclick="document.getElementById('restore-file').click()">Restore Data</button>
+                            <input type="file" id="restore-file" style="display:none;" accept=".json" onchange="restoreData(event)">
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/patients.js"></script>
+    <script src="js/doctors.js"></script>
+    <script src="js/appointments.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/reports.js"></script>
+</body>
+</html>
