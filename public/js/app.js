@@ -3,7 +3,8 @@
  * Handles page navigation and global functions
  */
 
-const API_BASE = 'https://hospital-management-1-gjib.onrender.com/api';
+// Use relative API base so it works locally and on Render
+const API_BASE = '/api';
 
 // Store current page
 let currentPage = 'dashboard';
