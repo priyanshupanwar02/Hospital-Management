@@ -3,7 +3,7 @@
  * Handles page navigation and global functions
  */
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'https://hospital-management-1-gjib.onrender.com/api';
 
 // Store current page
 let currentPage = 'dashboard';
@@ -101,7 +101,7 @@ async function loadInitialData() {
             showAlert('Server is not running. Please start the backend server.', 'error');
         }
     } catch (error) {
-        showAlert('Cannot connect to server. Make sure backend is running on http://localhost:5000', 'error');
+        showAlert('Cannot connect to server. Please check your internet connection or the Render deployment.', 'error');
     }
 }
 
